@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RK1828 座舱方案规划</title>
+<style>
+  :root {
+    /* ModelBest Brand Guidelines — 官方 Token */
+    --grey:     #EAEAEF;   /* Light Grey  页面底 */
+    --stone:    #333444;   /* Stone       深色辅助文字、边界基色 */
+    --blackout: #000111;   /* Blackout    标题与正文主色 */
+    --tailwind: #9596E2;   /* Tailwind    柔和分隔、次级强调 */
+    --horizon:  #434BFF;   /* Horizon     主要交互、关键信息 */
+    --oceanic:  #273CD9;   /* Oceanic     一级分组、强调文字 */
+
+    /* 由 Stone / Blackout 派生的中性阶 */
+    --surface: #FFFFFF;
+    --ink:     var(--blackout);
+    --ink-2:   #333444;
+    --ink-3:   #6E6F7B;
+    --ink-4:   #9A9BA6;
+    --line:    #DEDEE4;
+    --line-2:  #EAEAEF;
+    --horizon-tint: #EFF0FF;
+    --horizon-line: #D8DAFF;
+
+    /* 需求维度语义色（数据编码用，非品牌色） */
+    --biz: #3F86D6;
+    --biz-soft: #EBF3FC;
+    --home: #C98F2E;
+    --home-soft: #FBF4E8;
+    --self: #7B68C0;
+    --self-soft: #F2EFFA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 24px 64px;
+    background: var(--grey);
+    color: var(--ink);
+    font-family: "MiSans", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+                 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1300px; margin: 0 auto; }
+
+  /* 页头：面壁品牌区 + 项目标题在左，一级 Tab 在右 */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+    padding: 0 2px 14px;
+  }
+  .brand { display: flex; align-items: center; min-width: 0; }
+  .brand .logo-mark {
+    width: 132px; height: 34px; display: block;
+    object-fit: contain; object-position: left center;
+  }
+  .brand .logo-divider {
+    width: 1px; height: 18px; margin: 0 14px;
+    background: rgba(51, 52, 68, .22); display: block;
+  }
+  .header h1 {
+    margin: 0; font-size: 20px; font-weight: 400;
+    letter-spacing: .2px; line-height: 1.35;
+  }
+
+  /* 一级 Tab：市场定位 → 场景需求 → 产品方案，按推导顺序呈现为步骤条 */
+  .tabs {
+    display: inline-flex; align-items: center; gap: 2px; padding: 3px 5px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+  }
+  .tab {
+    appearance: none; background: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    color: var(--ink-3); letter-spacing: .3px;
+    padding: 5px 12px; border-radius: 6px;
+    transition: background .16s, color .16s;
+  }
+  .tab .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #EFEFF3; color: var(--ink-4);
+    font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums;
+    transition: background .16s, color .16s;
+  }
+  .tab:hover { color: var(--ink); background: #F5F5F8; }
+  .tab[aria-selected="true"] {
+    color: var(--oceanic); font-weight: 600;
+    background: var(--horizon-tint);
+  }
+  .tab[aria-selected="true"]:hover { background: var(--horizon-tint); }
+  .tab[aria-selected="true"] .no { background: var(--horizon); color: #fff; }
+  .tabs .arrow { width: 12px; height: 12px; flex: none; color: #C9CAD3; }
+  .tabs .arrow svg { width: 100%; height: 100%; display: block; }
+  .tab-panel { display: none; }
+  .tab-panel[data-active="true"] { display: block; }
+  .tab-empty {
+    background: var(--surface); border: 1px dashed var(--line);
+    border-radius: 10px; padding: 72px 32px; text-align: center;
+    color: var(--ink-4); font-size: 14px; letter-spacing: .4px;
+  }
+
+  /* ============ 场景需求：核心用户价值 ============ */
+  .values {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    padding: 18px 30px 22px;
+  }
+  .vcol { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .vhead {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 1.6px;
+  }
+  .vhead i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+  .vhead span { font-size: 10.5px; font-weight: 400; letter-spacing: .3px; color: var(--ink-4); }
+  .vcard { flex: 1; border-radius: 8px; padding: 15px 16px 16px; }
+  .vcard h4 {
+    margin: 0 0 7px; font-size: 13.5px; font-weight: 600;
+    line-height: 1.55; color: var(--ink);
+  }
+  .vcard p { margin: 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+
+  .vcol[data-kind="biz"]  .vhead { color: #2F6BAE; }
+  .vcol[data-kind="biz"]  .vhead i { background: var(--biz); }
+  .vcol[data-kind="biz"]  .vcard { background: var(--biz-soft); }
+  .vcol[data-kind="home"] .vhead { color: #9C6E20; }
+  .vcol[data-kind="home"] .vhead i { background: var(--home); }
+  .vcol[data-kind="home"] .vcard { background: var(--home-soft); }
+  .vcol[data-kind="self"] .vhead { color: #63529E; }
+  .vcol[data-kind="self"] .vhead i { background: var(--self); }
+  .vcol[data-kind="self"] .vcard { background: var(--self-soft); }
+
+  .vsplit { height: 1px; margin: 0 30px; background: var(--line-2); }
+  .scene-section-head {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding: 20px 30px 0;
+  }
+  .scene-section-head h2 {
+    margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .4px;
+  }
+  .scene-section-head .note {
+    font-size: 12px; color: var(--ink-3);
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .scene-meta-pills {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .scene-meta-pills .pill {
+    padding: 3px 9px; border-radius: 6px; font-size: 11.5px;
+    background: #F2F2F6; color: var(--ink-2);
+  }
+
+  @media (max-width: 1080px) { .values { grid-template-columns: 1fr; } }
+
+  /* ============ 场景需求：场景库筛选结果清单 ============ */
+  .scope {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 14px 30px 0; font-size: 12px; color: var(--ink-3);
+  }
+  .scope .sk2 { color: var(--ink-4); }
+  .scope .pill {
+    padding: 3px 9px; border-radius: 6px; font-size: 11.5px;
+    background: #F2F2F6; color: var(--ink-2);
+  }
+  .scope .pill.on { background: var(--horizon-tint); color: var(--oceanic); font-weight: 500; }
+
+  .subtabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 16px 30px 4px; border-bottom: 1px solid var(--line-2);
+  }
+  .scene-sticky-sentinel { height: 1px; margin: 0; pointer-events: none; }
+  .scene-sticky {
+    position: sticky; top: 0; z-index: 8;
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .scene-sticky.is-stuck {
+    box-shadow: 0 8px 16px -12px rgba(0, 1, 17, .18);
+  }
+  #productSticky .scene-section-head {
+    padding-top: 16px; padding-bottom: 0;
+  }
+  #productSticky #famTabs {
+    padding-top: 10px;
+  }
+  .pgroup { scroll-margin-top: var(--product-sticky-h, 88px); }
+  #scenePosTabs {
+    padding-left: 30px; padding-right: 30px;
+  }
+  .scene-caps {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 10px 30px 10px;
+    background: var(--surface);
+  }
+  .scene-caps[hidden] { display: none; }
+  .scene-cap {
+    appearance: none; cursor: pointer; font-family: inherit;
+    border: 0; border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px; font-weight: 500; color: var(--ink-2);
+    background: #F2F2F6;
+    transition: background .12s, color .12s;
+  }
+  .scene-cap:hover { background: #E8E8EE; }
+  .scene-cap.is-on {
+    color: var(--oceanic);
+    background: var(--horizon-tint);
+  }
+  .scene-cap.is-on:hover { background: var(--horizon-line); }
+  .sgroup { scroll-margin-top: var(--scene-sticky-h, 108px); }
+  .subtab {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: none; border: 0; border-bottom: 2px solid transparent;
+    padding: 6px 4px 11px; margin-bottom: -1px;
+    font-size: 13.5px; font-weight: 500; color: var(--ink-3);
+    transition: color .16s, border-color .16s;
+  }
+  .subtab .cnt {
+    font-size: 11px; font-variant-numeric: tabular-nums;
+    background: #F0F0F4; color: var(--ink-4);
+    padding: 1px 7px; border-radius: 20px;
+  }
+  .subtab:hover { color: var(--ink); }
+  .subtab[aria-selected="true"] { color: var(--oceanic); font-weight: 600; border-bottom-color: var(--horizon); }
+  .subtab[aria-selected="true"] .cnt { background: var(--horizon-tint); color: var(--oceanic); }
+
+  .slist { padding: 4px 30px 26px; }
+  .sgroup[hidden] { display: none; }
+  .sgroup-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 0 6px; font-size: 12px; font-weight: 600;
+    letter-spacing: .8px; color: var(--oceanic);
+  }
+  .sgroup-head .cnt,
+  .sgroup-head .rule,
+  .pgroup-head .cnt,
+  .pgroup-head .rule,
+  .pblock-head .cnt,
+  .pblock-head .rule { display: none; }
+  .sgroup-head .cnt { font-weight: 500; color: var(--ink-4); letter-spacing: 0; }
+  .sgroup-head .rule { flex: 1; height: 1px; background: var(--line-2); }
+  .scene-row {
+    display: grid; grid-template-columns: 208px minmax(0, 1fr);
+    gap: 18px; align-items: start;
+    padding: 16px 10px; border-radius: 8px;
+    border-top: 1px solid var(--line-2);
+  }
+  .scene-row[hidden] { display: none; }
+  .sgroup .scene-row:first-of-type { border-top: 0; }
+  .scene-row:hover { background: #FAFAFC; }
+  /* 图片与右侧内容等高：标题顶部 → 需求洞察框底部 */
+  /* 顶部下移半行距，使图片上沿与标题文字的视觉顶部齐平；高度交给 stretch 以扣除该边距 */
+  .sboard-wrap {
+    position: relative; width: 100%;
+    align-self: stretch; min-height: 0;
+    margin-top: 4px;
+  }
+  .sboard {
+    width: 100%; align-self: stretch; display: block;
+    object-fit: cover; border-radius: 8px;
+    background: #F0F0F4;
+    margin-top: 4px;
+  }
+  .sboard-wrap .sboard { height: 100%; align-self: auto; margin-top: 0; }
+  .prio {
+    position: absolute; top: 8px; left: 8px; z-index: 1;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .4px;
+    color: #fff; background: var(--horizon);
+    padding: 3px 8px; border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.18);
+  }
+  .stitle-row {
+    display: flex; align-items: baseline; gap: 12px;
+    justify-content: space-between; flex-wrap: wrap;
+  }
+  .stitle { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+  .sprod {
+    flex: none; font-size: 10.5px; font-weight: 500; letter-spacing: .3px;
+    padding: 3px 9px; border-radius: 5px;
+    background: var(--horizon-tint); color: var(--oceanic);
+  }
+  .sprod.soft { background: #F2F2F6; color: var(--ink-3); }
+  .stags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .stags .tag {
+    font-size: 10.5px; color: var(--ink-3); letter-spacing: .2px;
+    padding: 3px 9px; border-radius: 5px; background: #F2F2F6;
+  }
+
+  /* 正文保留原文换行；段间距与行间距一致（<br> 换行 + p 无外边距） */
+  .stext { position: relative; margin-top: 5px; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+  .stext p { margin: 0; }
+  .scene-row[data-expanded="false"] .stext p {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .smore {
+    appearance: none; border: 0; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: .3px;
+    color: var(--horizon); line-height: 1.75;
+  }
+  .smore:hover { color: var(--oceanic); }
+  .smore[hidden] { display: none !important; }
+  /* 折叠态：贴在第三行末端；展开态：跟在正文末尾 */
+  .scene-row[data-expanded="false"] .smore {
+    position: absolute; right: 0; bottom: 0;
+    padding: 0 0 0 40px;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 38%, #FFFFFF 100%);
+  }
+  .scene-row:hover[data-expanded="false"] .smore {
+    background: linear-gradient(90deg, rgba(250,250,252,0) 0%, #FAFAFC 38%, #FAFAFC 100%);
+  }
+  .scene-row[data-expanded="true"] .stext p { display: inline; }
+  .scene-row[data-expanded="true"] .smore {
+    display: inline; position: static; padding: 0; margin-left: 4px;
+    background: none; vertical-align: baseline;
+  }
+
+  .spair { margin-top: 7px; }
+  .sbox { border-radius: 8px; padding: 10px 13px; background: #F5F5F8; }
+  .sbox b {
+    display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 1px;
+    color: var(--ink-4); margin-bottom: 4px;
+  }
+  .sbox p { margin: 0; font-size: 12px; line-height: 1.75; color: var(--ink-2); }
+  .sbox.insight { background: var(--horizon-tint); }
+  .sbox.insight b { color: var(--oceanic); }
+
+  @media (max-width: 1080px) {
+    .spair { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface); border-radius: 10px; border: 1px solid var(--line);
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 22px 30px 0; flex-wrap: wrap;
+  }
+  .card-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .4px; }
+  .card-head .note { font-size: 12px; color: var(--ink-3); }
+
+  .copy-btn {
+    margin-left: auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-2);
+    transition: background .16s, border-color .16s, color .16s;
+  }
+  .copy-btn:hover { background: var(--horizon-tint); border-color: var(--horizon-line); color: var(--horizon); }
+  .copy-btn:active { transform: translateY(1px); }
+  .copy-btn[data-state="busy"] { color: var(--ink-4); cursor: progress; }
+  .copy-btn[data-state="done"] { background: #EDF6F0; border-color: #C4E0CE; color: #2E6B48; }
+  .copy-btn[data-state="fail"] { background: #FBF0EE; border-color: #E9C6BF; color: #A2452F; }
+  .copy-btn svg { width: 14px; height: 14px; display: block; }
+
+  /* 标题下的定位收敛：单一浅品牌色容器，购车需求在上、座舱策略在下 */
+  .brief-wrap { padding: 16px 30px 4px; }
+  .brief { background: var(--horizon-tint); border-radius: 8px; padding: 16px 18px; }
+  .brief .bt {
+    font-size: 12px; font-weight: 600; letter-spacing: 1px;
+    color: var(--oceanic); margin-bottom: 9px;
+  }
+  .brief ul { margin: 0; padding: 0; list-style: none; }
+  .brief li {
+    position: relative; padding-left: 14px; margin-bottom: 5px;
+    font-size: 13px; line-height: 1.78; color: var(--ink-2);
+  }
+  .brief li:last-child { margin-bottom: 0; }
+  .brief li::before {
+    content: ''; position: absolute; left: 2px; top: 10px;
+    width: 4px; height: 4px; border-radius: 50%; background: var(--tailwind);
+  }
+  .brief .bstrategy {
+    margin-top: 14px; padding-top: 13px;
+    border-top: 1px solid var(--horizon-line);
+  }
+  .brief .bstrategy .bt { color: var(--oceanic); margin-bottom: 6px; }
+  .brief .bstrategy p {
+    margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-2);
+  }
+
+  .chart-wrap { padding: 6px 20px 0; position: relative; }
+  svg { display: block; width: 100%; height: auto; }
+  .ax-label { font-size: 12.5px; fill: var(--ink-2); font-weight: 500; letter-spacing: 1px; }
+  .ax-tick  { font-size: 11px; fill: var(--ink-4); }
+  .zone-tag { font-size: 13px; font-weight: 600; letter-spacing: 3px; }
+  .zone-sub { font-size: 10.5px; fill: var(--ink-4); }
+
+  .m8-1 { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+  .m8-2 { font-size: 10.5px; fill: var(--ink-3); }
+  .rv-1 { font-size: 11px; font-weight: 500; fill: #8A8B95; }
+  .rv-2 { font-size: 10px; fill: #A9AAB3; }
+  .legend-txt { font-size: 11px; fill: var(--ink-2); }
+  .legend-sm { font-size: 9.5px; fill: var(--ink-4); }
+  .legend-hint { font-size: 10.5px; fill: var(--ink-4); }
+
+  /* 圆点 hover：默认只显示车名，价格/销量进浮层；延伸线一并高亮 */
+  .chart-wrap .dot { cursor: pointer; }
+  .chart-wrap .dot .hit { fill: transparent; stroke: none; }
+  .chart-wrap .dot .spill-hit {
+    fill: none; stroke: transparent; stroke-width: 14; stroke-linecap: round;
+  }
+  .chart-wrap .dot .spill-line {
+    fill: none; stroke-linecap: round;
+    transition: stroke .12s ease, stroke-width .12s ease, opacity .12s ease;
+  }
+  .chart-wrap .dot .spill-end {
+    transition: fill .12s ease, r .12s ease, filter .12s ease;
+  }
+  .chart-wrap .dot .spill-line.rv { stroke: #C9CAD3; stroke-width: 0.8; }
+  .chart-wrap .dot .spill-end.rv { fill: #C9CAD3; }
+  .chart-wrap .dot .spill-line.m8 { stroke: #434BFF; stroke-width: 0.9; opacity: .55; }
+  .chart-wrap .dot .spill-end.m8 { fill: #9596E2; }
+  .chart-wrap .dot .mark-m8 { transition: stroke-width .12s ease, filter .12s ease; }
+  .chart-wrap .dot .mark-rv { transition: stroke .12s ease, stroke-width .12s ease, filter .12s ease; }
+  .chart-wrap .dot.is-hot .mark-m8 {
+    stroke-width: 2.6;
+    filter: drop-shadow(0 0 4px rgba(67, 75, 255, .35));
+  }
+  .chart-wrap .dot.is-hot .mark-rv {
+    stroke: #8A8B95; stroke-width: 2.1;
+    filter: drop-shadow(0 0 3px rgba(0, 1, 17, .12));
+  }
+  .chart-wrap .dot.is-hot .spill-line.rv {
+    stroke: #8A8B95; stroke-width: 1.6;
+  }
+  .chart-wrap .dot.is-hot .spill-end.rv {
+    fill: #8A8B95;
+    filter: drop-shadow(0 0 2px rgba(0, 1, 17, .12));
+  }
+  .chart-wrap .dot.is-hot .spill-line.m8 {
+    stroke: #273CD9; stroke-width: 1.7; opacity: 1;
+  }
+  .chart-wrap .dot.is-hot .spill-end.m8 {
+    fill: #434BFF;
+    filter: drop-shadow(0 0 3px rgba(67, 75, 255, .35));
+  }
+  .chart-wrap .dot.is-hot .m8-1 { fill: #273CD9; }
+  .chart-wrap .dot.is-hot .rv-1 { fill: #5C5D68; }
+
+  .chart-tip {
+    position: absolute; z-index: 6; min-width: 172px; max-width: 240px;
+    padding: 10px 12px; border-radius: 8px;
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(0, 1, 17, .12);
+    pointer-events: none; opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .12s ease, transform .12s ease;
+  }
+  .chart-tip.show { opacity: 1; transform: translateY(0); }
+  .chart-tip-name {
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    margin-bottom: 7px; letter-spacing: .2px;
+  }
+  .chart-tip-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 14px; font-size: 11.5px; color: var(--ink-4);
+  }
+  .chart-tip-row + .chart-tip-row { margin-top: 4px; }
+  .chart-tip-row b {
+    font-weight: 600; color: var(--ink-2);
+    font-variant-numeric: tabular-nums; text-align: right;
+  }
+
+  .insight-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    padding: 20px 30px 16px; margin-top: 16px; border-top: 1px solid var(--line-2);
+  }
+  .ins {
+    background: var(--surface); border-radius: 10px; border: 1px solid var(--line);
+    padding: 0 0 20px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ins .top { padding: 20px 22px 0; }
+  /* 卡片统一用品牌 Token，蓝 / 黄 / 紫仅用于「商务 / 家用 / 悦己」的数据编码 */
+  .ins .tier {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px;
+    margin-bottom: 8px; color: var(--ink-4);
+  }
+  .ins h3 { margin: 0 0 12px; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+
+  /* 指导价 / 销量：标签列对齐，占比另配一条进度条 */
+  .ins .stats { margin-bottom: 15px; }
+  .ins .srow { display: grid; grid-template-columns: 48px 1fr; align-items: baseline; column-gap: 6px; }
+  .ins .srow + .srow { margin-top: 8px; }
+  .sk { font-size: 11px; color: var(--ink-4); letter-spacing: .5px; white-space: nowrap; }
+  .sk::after { content: '：'; }
+  .sprice {
+    font-size: 15px; font-weight: 600; color: var(--ink);
+    letter-spacing: -.2px; font-variant-numeric: tabular-nums;
+  }
+  .sprice em { font-size: 11.5px; font-weight: 500; font-style: normal; color: var(--ink-4); margin-left: 2px; }
+  .ssales { font-size: 12.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+  .ssales b { font-size: 15px; font-weight: 600; color: var(--oceanic); margin-left: 1px; }
+  .ssales em { font-style: normal; margin-left: 3px; }
+  .sbar { margin-top: 9px; height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+  .sbar i { display: block; height: 100%; border-radius: 2px; background: var(--horizon); }
+
+  /* 需求洞察：独立浅品牌色容器 */
+  .ins .claim {
+    padding: 12px 14px; border-radius: 8px; margin-bottom: 4px;
+    background: var(--horizon-tint);
+  }
+  .ins .claim b {
+    display: block; font-size: 13.5px; font-weight: 600; line-height: 1.55; color: var(--oceanic);
+  }
+  .ins .claim span {
+    display: block; margin-top: 5px; font-size: 12px; font-weight: 400;
+    line-height: 1.7; color: var(--ink-2);
+  }
+  .ins .mix { display: flex; gap: 6px; padding: 14px 22px 2px; flex-wrap: wrap; }
+  .ins .chip {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .5px;
+    padding: 4px 10px; border-radius: 6px; color: #fff;
+  }
+  .chip-biz  { background: var(--biz); }
+  .chip-home { background: var(--home); }
+  .chip-self { background: var(--self); }
+  /* 次要定位：浅色底 + 对应色虚线边框 */
+  .chip-soft { border: 1px dashed; }
+  .chip-soft.chip-biz  { background: var(--biz-soft)  !important; color: #2F6BAE !important; border-color: #A6C8EC; }
+  .chip-soft.chip-home { background: var(--home-soft) !important; color: #9C6E20 !important; border-color: #DCBE86; }
+  .chip-soft.chip-self { background: var(--self-soft) !important; color: #63529E !important; border-color: #BCAFE0; }
+
+  .ins dl { margin: 8px 0 0; padding: 0 22px; font-size: 12.5px; line-height: 1.78; }
+  .ins dt {
+    color: var(--ink-4); font-size: 10.5px; letter-spacing: 1px;
+    margin-top: 12px; font-weight: 600;
+  }
+  .ins dd { margin: 3px 0 0; color: var(--ink-2); }
+  .ins dd b { color: var(--ink); font-weight: 600; }
+
+  .foot {
+    margin: 0 30px 24px; font-size: 11.5px; line-height: 1.9; color: var(--ink-3);
+    padding: 16px 18px; background: #F5F5F8; border-radius: 8px;
+  }
+  .foot .row { margin: 0 0 6px; }
+  .foot .row:last-child { margin-bottom: 0; }
+  .foot .row-nowrap { white-space: nowrap; }
+  .foot b { color: var(--ink-2); font-weight: 600; }
+  .foot a { color: var(--oceanic); text-decoration: underline; text-underline-offset: 2px; }
+
+  @media (max-width: 1080px) { .insight-grid { grid-template-columns: 1fr; } }
+  /* ============ 产品方案：体验定义（沿用场景需求「用户价值」样式） ============ */
+  #productCard .values { padding-bottom: 26px; }
+  #productCard .vcard h4 { font-size: 15px; margin-bottom: 9px; }
+
+
+  .pblock[hidden] { display: none; }
+  .pblock-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--ink);
+  }
+  .pblock-head .dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+  .pblock-head .dot.ready { background: var(--horizon); }
+  .pblock-head .dot.incubating { background: var(--tailwind); }
+  .pblock-head .cnt { font-size: 11.5px; font-weight: 500; color: var(--ink-4); }
+  .pblock-head .rule { flex: 1; height: 1px; background: var(--line-2); }
+  .pgroup-head .pno.soft {
+    color: #63529E; background: var(--self-soft);
+  }
+  /* ============ 产品方案：解决方案清单 ============ */
+  .plist { padding: 4px 30px 8px; }
+  .pgroup[hidden] { display: none; }
+  .pgroup-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 22px 0 8px; font-size: 12px; font-weight: 600;
+    letter-spacing: .8px; color: var(--oceanic);
+  }
+  .pgroup-head .pno {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .5px;
+    color: var(--horizon); background: var(--horizon-tint);
+    padding: 2px 7px; border-radius: 5px;
+  }
+  .pgroup-head .cnt { font-weight: 500; color: var(--ink-4); letter-spacing: 0; }
+  .pgroup-head .rule { flex: 1; height: 1px; background: var(--line-2); }
+
+  .prow {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 18px 10px 16px; border-top: 1px solid var(--line-2); border-radius: 8px;
+  }
+  .pgroup .prow:first-of-type { border-top: 0; }
+  .prow:hover { background: #FAFAFC; }
+  .pname { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+  .pchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pfield.meta { align-items: center; }
+  .pchip {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: #F0F0F4; color: var(--ink-3);
+  }
+  .pchip.plat { background: #F0F0F4; color: var(--ink-3); }
+
+  .pright { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .pfield { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; align-items: baseline; }
+  .pk {
+    font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--ink-4);
+    display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap;
+  }
+  .pk em { font-style: normal; font-weight: 600; color: var(--oceanic); font-variant-numeric: tabular-nums; }
+  .pk .hvn { display: none; }
+  .pv p { margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-2); }
+  .pv p.na { color: var(--ink-4); }
+
+  .ilinks { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .ilink {
+    position: relative; padding-left: 14px;
+    font-size: 12.5px; line-height: 1.75; color: var(--ink-2);
+  }
+  .ilink::before {
+    content: ""; position: absolute; left: 0; top: .72em;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--ink-4);
+  }
+  .iinsight { color: var(--ink-2); }
+  .isep { color: var(--ink-4); margin: 0 6px; }
+  .ilink .ptag {
+    display: inline-flex; align-items: center; vertical-align: baseline;
+    padding: 1px 8px; border-radius: 999px; border: 0;
+    background: #F0F0F4; color: var(--ink-3); font-weight: 500; font-size: 11.5px;
+    text-decoration: none; line-height: 1.55;
+  }
+  .ilink .ptag:hover { background: #E8E8EE; color: var(--ink-2); }
+  .imore {
+    appearance: none; cursor: pointer; font-family: inherit; align-self: flex-start;
+    margin-top: 2px; padding: 0; border: 0; background: none;
+    font-size: 12px; font-weight: 500; color: var(--horizon);
+  }
+  .imore:hover { color: var(--oceanic); }
+  .imore-list { display: flex; flex-direction: column; gap: 8px; }
+  .imore-list[hidden] { display: none; }
+  .ptags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ptag {
+    appearance: none; font-family: inherit; cursor: pointer; text-align: left;
+    font-size: 11.5px; line-height: 1.6; padding: 3px 9px; border-radius: 6px;
+    background: #F6F6F9; color: var(--ink-3); border: 1px solid transparent;
+  }
+  .ptag b { font-weight: 500; color: var(--ink-4); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .ptag.hv { background: var(--horizon-tint); color: var(--ink-2); border-color: var(--horizon-line); }
+  .ptag.hv b { color: var(--horizon); }
+
+  /* ============ 用户故事详情弹窗（对齐场景库 Demo） ============ */
+
+  .smask {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; padding: 3vh 3vw;
+    background: rgba(0,1,17,.62);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .smask.open { display: flex; }
+  .smodal {
+    width: min(1200px, 94vw); height: min(92vh, 940px);
+    background: var(--surface); border-radius: 12px;
+    box-shadow: 0 30px 100px rgba(0,1,17,.32);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .smodal-head {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px 24px; border-bottom: 1px solid var(--line-2); background: #fff;
+  }
+  .smodal-head h3 { margin: 0 0 10px; font-size: 23px; font-weight: 600; letter-spacing: -.02em; }
+  .smodal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .smodal-tags .tag {
+    padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    background: #F0F0F4; color: var(--ink-3);
+  }
+  .smodal-close {
+    margin-left: auto; border: 0; cursor: pointer; font-family: inherit;
+    width: 36px; height: 36px; border-radius: 7px;
+    background: #F1F1F5; color: #676879; font-size: 18px; line-height: 1;
+  }
+  .smodal-close:hover { background: var(--horizon-tint); color: var(--horizon); }
+  .smodal-body {
+    overflow: auto; padding: 24px 26px 36px; background: #FAFAFC;
+    display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: 28px; align-items: start;
+  }
+  .smodal-gallery img {
+    display: block; width: 100%; height: auto; aspect-ratio: 4/3;
+    object-fit: cover; border-radius: 8px; background: var(--line-2);
+  }
+  .smodal-side { margin-top: 16px; padding: 16px; background: #fff;
+    border: 1px solid var(--line-2); border-radius: 9px; }
+  .smodal-side h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--oceanic); }
+  .smeta { display: flex; flex-direction: column; gap: 10px; }
+  .smeta-row { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.35; }
+  .smeta-k { min-width: 68px; color: #777885; }
+  .smeta-v {
+    display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px;
+    background: #F3F3F7; border: 1px solid var(--line-2); color: var(--ink-2);
+  }
+  .ssections { display: flex; flex-direction: column; gap: 18px; }
+  .sblock { padding: 18px 20px; background: #fff; border: 1px solid var(--line-2); border-radius: 9px; }
+  .sblock h4 { margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--oceanic); }
+  .skv { display: grid; grid-template-columns: 126px 1fr; gap: 16px; font-size: 14.5px; }
+  .skv .k { color: #777885; }
+  .skv .v { line-height: 1.7; color: var(--ink-2); }
+  .skv .v.emptyv { color: var(--ink-4); }
+  .sdetail-story p { margin: 0 0 .5em; line-height: 1.7; }
+  .sdetail-story p:last-child { margin-bottom: 0; }
+  .spill {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: #F0F0F3; color: #5F6070;
+    font-size: 13px; font-weight: 500; line-height: 1.35; white-space: nowrap;
+  }
+  .spill.must { background: #E9ECFF; border-color: #DDE1FF; color: #3037B8; }
+  .spill.expected { background: #FFF0E5; border-color: #F6DEC9; color: #A55F2E; }
+  .spill.attractive { background: #F0ECFF; border-color: #E3DCFF; color: #6654A7; }
+  .spill.theme { background: var(--horizon-tint); border-color: rgba(67,75,255,.12); color: var(--oceanic); }
+  .sincubating {
+    display: flex; align-items: center; justify-content: center; min-height: 72px;
+    color: var(--ink-4); font-size: 15px; font-weight: 500; letter-spacing: .04em;
+  }
+  @media (max-width: 980px) { .smodal-body { grid-template-columns: 1fr; } }
+
+  /* 返回顶部：固定在视口右下，下滑超过一屏后出现 */
+  .back-top {
+    position: fixed; right: 28px; bottom: 32px; z-index: 40;
+    width: 44px; height: 44px; padding: 0; margin: 0;
+    border-radius: 50%; border: 1px solid var(--line);
+    background: var(--surface); color: var(--horizon);
+    box-shadow: 0 4px 16px rgba(0,1,17,.08);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; appearance: none; font-family: inherit;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity .2s ease, visibility .2s ease, transform .2s ease,
+                background .16s, border-color .16s, color .16s, box-shadow .16s;
+  }
+  .back-top.is-on {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translateY(0);
+  }
+  .back-top:hover {
+    background: var(--horizon-tint); border-color: var(--horizon-line);
+    color: var(--oceanic); box-shadow: 0 6px 20px rgba(67,75,255,.16);
+  }
+  .back-top:focus-visible {
+    outline: 2px solid var(--horizon); outline-offset: 2px;
+  }
+  .back-top svg { width: 18px; height: 18px; display: block; }
+  @media (max-width: 720px) {
+    .back-top { right: 16px; bottom: 20px; width: 40px; height: 40px; }
+  }
+</style>
+
+<style>
+  /* ===== 本页新增组件（沿用官方 Token，不新增品牌色） ===== */
+  .tline { padding: 6px 30px 8px; }
+  .tline ol { margin: 0; padding: 0; list-style: none; display: grid;
+    grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .tline li { position: relative; padding: 22px 16px 0 0; }
+  .tline li::before { content: ''; position: absolute; left: 0; top: 6px;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--line);
+    border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .tline li::after { content: ''; position: absolute; left: 9px; top: 10px; right: 0;
+    height: 1px; background: var(--line-2); }
+  .tline li:last-child::after { display: none; }
+  .tline li[data-on="1"]::before { background: var(--horizon); box-shadow: 0 0 0 1px var(--horizon-line); }
+  .tline .tt { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+  .tline li[data-on="1"] .tt { color: var(--oceanic); }
+  .tline .td { margin-top: 4px; font-size: 11.5px; line-height: 1.75; color: var(--ink-3); padding-right: 14px; }
+  .tline .tw { display: inline-block; margin-bottom: 5px; font-size: 10.5px; font-weight: 600;
+    letter-spacing: .5px; color: var(--ink-4); background: #F2F2F6; padding: 2px 7px; border-radius: 5px; }
+  .tline li[data-on="1"] .tw { color: var(--oceanic); background: var(--horizon-tint); }
+
+  .mgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px 30px 4px; }
+  .mcell { background: #F5F5F8; border-radius: 8px; padding: 13px 15px 14px; }
+  .mcell .mk { font-size: 10.5px; font-weight: 600; letter-spacing: .8px; color: var(--ink-4); }
+  .mcell .mv { margin-top: 6px; font-size: 19px; font-weight: 600; letter-spacing: -.01em;
+    color: var(--oceanic); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .mcell .mv small { font-size: 12px; font-weight: 500; color: var(--ink-3); margin-left: 3px; letter-spacing: 0; }
+  .mcell .mn { margin-top: 5px; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+
+  .tbl-wrap { padding: 10px 30px 4px; overflow-x: auto; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  table.dt th, table.dt td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line-2);
+    line-height: 1.7; vertical-align: top; }
+  table.dt thead th { font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--ink-4);
+    border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.dt td { color: var(--ink-2); }
+  table.dt td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.dt td.hl { color: var(--oceanic); font-weight: 600; }
+  table.dt tbody tr:hover { background: #FAFAFC; }
+  table.dt th.k, table.dt td.k { color: var(--ink-3); white-space: nowrap; }
+
+  .caps { padding: 4px 30px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .capset { border: 1px solid var(--line-2); border-radius: 9px; padding: 14px 16px 15px; }
+  .capset > .ch { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .capset > .ch b { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .capset > .ch span { font-size: 11.5px; color: var(--ink-4); }
+  .caprow { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px;
+    align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line-2); }
+  .capset .caprow:first-of-type { border-top: 0; }
+  .caprow .ck { font-size: 11.5px; font-weight: 600; color: var(--ink-3); letter-spacing: .3px; }
+  .caprow .cv { display: flex; flex-wrap: wrap; gap: 5px; }
+  .caprow .cv i { font-style: normal; font-size: 11.5px; line-height: 1.6;
+    padding: 2px 8px; border-radius: 5px; background: #F2F2F6; color: var(--ink-2); }
+  .caprow .cv i.on { background: var(--horizon-tint); color: var(--oceanic); font-weight: 500; }
+
+  .split2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; padding: 4px 30px 8px; }
+  .nbox { border: 1px solid var(--line-2); border-radius: 9px; padding: 14px 16px 15px; }
+  .nbox b { display: block; font-size: 12px; font-weight: 600; letter-spacing: .6px;
+    color: var(--oceanic); margin-bottom: 8px; }
+  .nbox ul { margin: 0; padding: 0; list-style: none; }
+  .nbox li { position: relative; padding-left: 13px; margin-bottom: 5px;
+    font-size: 12.5px; line-height: 1.78; color: var(--ink-2); }
+  .nbox li:last-child { margin-bottom: 0; }
+  .nbox li::before { content: ''; position: absolute; left: 2px; top: 10px;
+    width: 4px; height: 4px; border-radius: 50%; background: var(--tailwind); }
+
+  .prow .pstage { flex: none; font-size: 10.5px; font-weight: 600; letter-spacing: .3px;
+    padding: 3px 9px; border-radius: 5px; background: var(--horizon-tint); color: var(--oceanic); }
+  .prow .pstage.soft { background: #F2F2F6; color: var(--ink-3); }
+  .prow .phead { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+
+  @media (max-width: 1080px) {
+    .tline ol { grid-template-columns: repeat(2, 1fr); }
+    .mgrid { grid-template-columns: repeat(2, 1fr); }
+    .split2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .tline ol { grid-template-columns: 1fr; }
+    .mgrid { grid-template-columns: 1fr; }
+    .caprow { grid-template-columns: 1fr; gap: 5px; }
+  }
+</style>
+
+</head>
+<body>
+<div class="page">
+
+  <!-- ======================= HEADER ======================= -->
+  <div class="header">
+    <div class="brand">
+      <img class="logo-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ3MCA0MTUgOTgwIDI1MCIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik02NTYuMjE2IDU3Ny41MzhMNzU4LjQzNCA2NDUuNjM3TDcyOS44OTUgNjYwTDY0MC40MTYgNTg3Ljk1OUw2NTYuMjE2IDU3Ny41MzhaTTY5NC4zNjEgNTAyLjY4OVY1MjUuNjE0TDUwNy4xMjcgNjU5LjYzMkw1MTguNTI0IDUyMi42ODZMNTM0Ljc0MyA1MzEuOTU5VjYwOC41MjFMNjk0LjM2MSA1MDIuNjg5Wk00NzYuOTk5IDQ0NS45MDRMNTY5Ljk0OCA1MTUuNjAyTDU1NC4xMjIgNTI3LjkxOUw1MDMuMDA1IDQ5NC4yNjRMNDk0LjQ1NyA2NDguMjMyTDQ3OS44NDggNjMzLjg3MUw0NzYuOTk5IDQ0NS45MDRaTTc0Ny4zMTYgNDMxLjc1Mkw3NjEuOTI0IDQ0Ni4xMjJMNzY0Ljc3MyA2MzIuNTU5TDY3My4wMDcgNTYzLjYxNEw2ODcuNjUyIDU1Mi4wNzRMNzM4Ljc2OSA1ODUuNzMxTDc0Ny4zMTYgNDMxLjc1MlpNNzM0LjY0NiA0MjAuMzZMNzIzLjI0OSA1NTcuMzA4TDcwNy4wMzEgNTQ2LjYxMVY0NzEuNDgyTDU0Ny40MTMgNTc3LjMxM0w1NDcuNDEzIDU1NC4zODJMNzM0LjY0NiA0MjAuMzZaTTUxMS44ODkgNDIwTDYwMS4zNTggNDkyLjAzNUw1ODYuNzM2IDUwMS42OEw0ODQuNTIyIDQzMy41ODJMNTExLjg4OSA0MjBaIiBmaWxsPSIjMzczRUQ4Ii8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjgyLjk1IDUxOC4xNzZMMTI4Mi45NSA1NjQuNTY4QzEyODIuOTQgNTc1LjYxMyAxMjczLjk5IDU4NC41NjcgMTI2Mi45NCA1ODQuNTY3TDExNTguODYgNTg0LjU2NlY1MTguMTc2SDEyODIuOTVaTTEwNzUuNTcgNTMxLjYwOEwxMDc1LjU4IDU0Mi40TDExMzMuNTggNTQyLjRWNTU3LjU4N0wxMDc1LjU4IDU1Ny41ODhWNTY5LjM3OUwxMTM2Ljc3IDU2OS4zNzhWNTg0LjU2Nkg5OTcuODczVjU2OS4zNzhMMTA2MC4zOSA1NjkuMzc5VjU1Ny41ODhMMTAwMS4wNiA1NTcuNTg3VjU0Mi40TDEwNjAuMzkgNTQyLjRMMTA2MC4zOSA1MzEuNjA4SDEwNzUuNTdaTTk4MS4xNzcgNDM5Ljg4VjQ1NS4wNjdMOTE3Ljc3NyA0NTUuMDY4VjQ2My42NjJMOTE3Ljc3MyA0NjQuMTAzQzkxNy43MjcgNDY2LjY4MSA5MTcuMjY4IDQ2OS4yMDIgOTE2LjQyNCA0NzEuNTkxTDkxNi4xODggNDcyLjI1OEw5NzguNDIyIDQ3Mi4yNTVMOTc4LjA3NSA1NjQuNjMzQzk3OC4wMzMgNTc1LjY0OCA5NjkuMDkyIDU4NC41NTcgOTU4LjA3NyA1ODQuNTU4TDg0MS45NDUgNTg0LjU2N1Y0NzIuMjU1TDg5My45OTYgNDcyLjI1Nkw4OTQuMzA5IDQ3Mi4yNUM4OTguNzQ2IDQ3Mi4wODYgOTAyLjMyNyA0NjguNTcxIDkwMi41NzYgNDY0LjE1NUw5MDIuNTkgNDYzLjY3Nkw5MDIuNTkgNDU1LjA2OEw4MzkuMTkgNDU1LjA2N1Y0MzkuODhIOTgxLjE3N1pNMTM3MC41NCA0ODQuMzY2TDEzNzAuNTQgNTY0LjA3NkMxMzcwLjU0IDU3NS4xMjIgMTM2MS41OSA1ODQuMDc2IDEzNTAuNTQgNTg0LjA3NkgxMzM2LjIzVjU2OC44ODhMMTM0Ny4zNiA1NjguODg4QzEzNTEuNzcgNTY4Ljg4OCAxMzU1LjM2IDU2NS4zMDYgMTM1NS4zNiA1NjAuODg4TDEzNTUuMzYgNTUzLjUxMUgxMzE5LjA0TDEzMTkuMDQgNTg0LjU2NUgxMzAzLjg1VjQ4NC4zNjZIMTM3MC41NFpNMTM5My40NSA1MDUuOTQ5TDEzOTMuNDUgNTIzLjIzOEwxNDE5LjcyIDUyMy4yMzlMMTQyMC4wMyA1MjMuMjM3QzE0MjUuODIgNTIzLjE1NiAxNDI4LjI4IDUyMC44MDEgMTQyOC40NCA1MTUuMTI5TDE0MjguNDQgNTE1LjAwOEgxNDQzLjYzTDE0NDMuNjIgNTE1LjM3OEMxNDQzLjI2IDUyOS40NzcgMTQzNC4wMiA1MzguNDI2IDE0MTkuNzIgNTM4LjQyNkwxMzkzLjQ1IDUzOC40MjZMMTM5My40NSA1NjUuMzc4QzEzOTMuNDUgNTY3LjU4OCAxMzk1LjI0IDU2OS4zNzggMTM5Ny40NSA1NjkuMzc4SDE0MjEuMTNMMTQyMS40MSA1NjkuMzc1QzE0MjUuOTcgNTY5LjI3NSAxNDI4LjQ0IDU2Ni43MSAxNDI4LjQ0IDU2Mi4wNjVMMTQyOC40NCA1NDcuNzk1SDE0NDMuNjNMMTQ0My42MyA1NjMuMzQ2QzE0NDMuNjMgNTc2LjQ1OCAxNDM1LjUzIDU4NC41NjYgMTQyMi40MSA1ODQuNTY2TDEzODYuMjYgNTg0LjU2M0MxMzgxLjg0IDU4NC41NjIgMTM3OC4yNiA1ODAuOTgxIDEzNzguMjYgNTc2LjU2M0wxMzc4LjI2IDUwNS45NDlIMTM5My40NVpNOTI4LjIyIDU1Mi4xOTJIODkyLjE0N1Y1NjkuMzc5SDkyOC4yMlY1NTIuMTkyWk04NzYuOTYxIDQ4Ny40NDNIODU3LjEzM1Y1NjkuMzc5SDg3Ni45NjFWNDg3LjQ0M1pNOTYzLjIzNCA0ODcuNDQzSDk0My40MDdWNTY5LjM3OUg5NTUuMjI5Qzk1OS42NDcgNTY5LjM3OSA5NjMuMjI5IDU2NS43OTcgOTYzLjIyOSA1NjEuMzc5TDk2My4yMzQgNDg3LjQ0M1pNMTI2Ny43NiA1NTguOTY1TDExNzQuMDQgNTU4Ljk2NVY1NjkuMzc5SDEyNTkuNzZDMTI2NC4xOCA1NjkuMzc5IDEyNjcuNzYgNTY1Ljc5NyAxMjY3Ljc2IDU2MS4zNzlWNTU4Ljk2NVpNMTI2Ny43NiA1MzMuMzY0SDExNzQuMDRWNTQzLjc3N0gxMjY3Ljc2VjUzMy4zNjRaTTEzNTUuMzYgNTI2LjUzMkgxMzE5LjA0VjUzOC4zMjRIMTM1NS4zNlY1MjYuNTMyWk05MjguMjIgNTE5LjgxN0g4OTIuMTQ3VjUzNy4wMDVIOTI4LjIyVjUxOS44MTdaTTEwNTkuNzkgNDM5Ljg4VjQ2MC43MjRDMTA1OS43OSA0NzEuNzY5IDEwNTAuODQgNDgwLjcyMyAxMDM5Ljc5IDQ4MC43MjRMMTAxNC45NCA0ODAuNzI1TDEwMTQuOTMgNDY1LjUzOEwxMDM2LjYgNDY1LjUzOUMxMDQxLjAyIDQ2NS41MzkgMTA0NC42IDQ2MS45NjUgMTA0NC42IDQ1Ny41NTFMMTA0NC42MSA0NTUuMDY4SDEwMTQuOTNMMTAxNC45MyA0NjQuNThMMTAxNC45MyA0ODEuNzI2TDEwMTQuOTQgNDgxLjcyNkwxMDE0Ljk1IDQ4OC4zOTNMMTA1OS42MSA0ODguMzkzTDEwNTkuNjEgNTExLjNDMTA1OS42MSA1MjIuMzQ0IDEwNTAuNjYgNTMxLjI5OCAxMDM5LjYxIDUzMS4zMDFMMTAxMy45OSA1MzEuMzA2TDEwMTMuOTkgNTMxLjM1MkgxMDA4LjEzTDEwMDguMTMgNTE0LjI5NkwxMDA3LjI5IDUxNS4xMUwxMDA2Ljk4IDUxNS4zOTZDMTAwMy45IDUxOC4yMTkgOTk5LjkzOSA1MTkuNzgyIDk5NS4zNDEgNTE5Ljg3MUw5OTQuMjMzIDUxOS44NzNWNTA0LjY2MUw5OTQuMzc1IDUwNC42NDdDOTk3LjEzNyA1MDQuMjk4IDk5OS42MTUgNTAxLjc2NiA5OTkuNzE3IDQ5OS4xNDJMOTk5LjcyNyA0OTguNzIyTDk5OS45MTcgNDM5Ljg4SDEwNTkuNzlaTTExMDkuNTQgNDM0LjQ4NEwxMTA5LjU0IDQ0NS4yNzZMMTEzNS4zIDQ0NS4yNzZWNDYwLjQ2M0wxMTI5LjkgNDYwLjQ2NFY0NjcuNTQ3TDExMjkuOSA0NjcuOTg5QzExMjkuODUgNDcwLjU2OCAxMTI5LjM5IDQ3My4wODkgMTEyOC41NSA0NzUuNDc3TDExMjguMzEgNDc2LjE0NEwxMTM3Ljk5IDQ3Ni4xNFY0OTEuMzI4TDExMDkuNTQgNDkxLjMyOVY1MDIuMzA4TDExMzUuMyA1MDIuMzA3VjUxNy40OTVMMTEwOS41NCA1MTcuNDk1TDExMDkuNTQgNTMxLjMwNkgxMDk0LjM2TDEwOTQuMzYgNTE3LjQ5NUwxMDY4LjYgNTE3LjQ5NVY1MDIuMzA3TDEwOTQuMzYgNTAyLjMwOFY0OTEuMzI5TDEwNjUuOTEgNDkxLjMyOFY0NzYuMTRMMTA3NS41OSA0NzYuMTQ0TDEwNzUuMzUgNDc1LjQ3N0MxMDc0LjUxIDQ3My4wODkgMTA3NC4wNSA0NzAuNTY4IDEwNzQgNDY3Ljk4NEwxMDc0IDQ2Ny41NDNMMTA3NCA0NjAuNDY0TDEwNjguNiA0NjAuNDYzVjQ0NS4yNzZMMTA5NC4zNiA0NDUuMjc2TDEwOTQuMzYgNDM0LjQ4NEgxMTA5LjU0Wk0xMDQ0LjkxIDUwMy41OEgxMDIzLjI0TDEwMjMuMjQgNTE2LjExOUgxMDM2Ljg5QzEwNDEuMyA1MTYuMTE5IDEwNDQuODggNTEyLjU1MyAxMDQ0Ljg5IDUwOC4xNDVMMTA0NC45MSA1MDMuNThaTTExNzYuNzQgNDM0LjQ4NEwxMTc2Ljc0IDQ0NS4yNzZMMTIxOC45NCA0NDUuMjc1VjQ2MC40NjJMMTE5OC4zMiA0NjAuNDYzVjQ3MS42NTJMMTIxOC45NCA0NzEuNjUxVjQ4Ni44MzlMMTE5OC4yOSA0ODYuODRMMTE5OC4yNiA0ODcuMzA2TDExOTguMjIgNDg3Ljc1MUMxMTk2Ljk4IDUwMi40MDQgMTE4NC41OSA1MTMuMTU4IDExNjkuMTUgNTEzLjE1OEgxMTUzLjQ2VjQ5Ny45N0wxMTY5LjE1IDQ5Ny45NzFDMTE3Ni4yOSA0OTcuOTcxIDExODEuOTYgNDkzLjc4IDExODIuOTcgNDg3LjQxOUwxMTgzLjA3IDQ4Ni44NEwxMTUzLjQ2IDQ4Ni44MzlWNDcxLjY1MUwxMTgzLjE0IDQ3MS42NTJWNDYwLjQ2M0wxMTcwLjczIDQ2MC40NjNMMTE3MC41OCA0NjAuNjFMMTE3MC4yOCA0NjAuOTA1QzExNjYuMTQgNDY0Ljg5MSAxMTYwLjMxIDQ2Ny4xMjkgMTE1My40NiA0NjcuMjMyVjQ1Mi4wNDJMMTE1My42IDQ1Mi4wMzlDMTE1OS4wNCA0NTEuODcgMTE2MS41NiA0NDkuNDk2IDExNjEuNTYgNDQ0Ljc3NkwxMTYxLjU1IDQzNC40ODRIMTE3Ni43NFpNMTM1NS4zNiA0OTkuNTU0SDEzMTkuMDRMMTMxOS4wNCA1MTEuMzQ1SDEzNTUuMzZWNDk5LjU1NFpNMTI4OC4zNCA0NDUuMjc2TDEyODguMzQgNDg5LjI3NEMxMjg4LjM0IDUwMC4zMTkgMTI3OS4zOSA1MDkuMjczIDEyNjguMzQgNTA5LjI3M0gxMjI2LjY2VjQ0NS4yNzZIMTI4OC4zNFpNMTIxOC45NCA0OTMuOTUyTDEyMTkgNTA5TDExOTkuNSA1MDkuMTRWNDkzLjk1MkgxMjE4Ljk0Wk05MjguMjIgNDg3LjQ0M0g4OTIuMTQ3VjUwNC42M0g5MjguMjJWNDg3LjQ0M1pNMTM5My40NSA0MzQuNDg0TDEzOTMuNDUgNDUwLjc3NUwxNDE5LjcyIDQ1MC43NzZMMTQyMC4wMyA0NTAuNzczQzE0MjUuODIgNDUwLjY5MyAxNDI4LjI4IDQ0OC4zMzcgMTQyOC40NCA0NDIuNjY2TDE0MjguNDQgNDQyLjU0NEgxNDQzLjYzTDE0NDMuNjIgNDQyLjkxNUMxNDQzLjI2IDQ1Ny4wMTQgMTQzNC4wMiA0NjUuOTYzIDE0MTkuNzIgNDY1Ljk2M0wxMzkzLjQ1IDQ2NS45NjNMMTM5My40NSA0NzkuMDQ2QzEzOTMuNDUgNDgxLjI1NSAxMzk1LjI0IDQ4My4wNDYgMTM5Ny40NSA0ODMuMDQ2SDE0MjEuMTNMMTQyMS40MiA0ODMuMDQzQzE0MjYuMDIgNDgyLjk0NyAxNDI4LjQ0IDQ4MC41NTMgMTQyOC40NCA0NzUuOTU4TDE0MjguNDQgNDczLjg5N0gxNDQzLjYzTDE0NDMuNjMgNDc3LjAxM0MxNDQzLjYzIDQ5MC4xMjYgMTQzNS41MyA0OTguMjM0IDE0MjIuNDEgNDk4LjIzNEwxMzg2LjI2IDQ5OC4yM0MxMzgxLjg0IDQ5OC4yMyAxMzc4LjI2IDQ5NC42NDggMTM3OC4yNiA0OTAuMjNMMTM3OC4yNiA0MzQuNDg0SDEzOTMuNDVaTTEyNzMuMTYgNDYwLjQ2M0gxMjQxLjg1VjQ5NC4wODVIMTI2NS4xNkMxMjY5LjU3IDQ5NC4wODUgMTI3My4xNiA0OTAuNTA0IDEyNzMuMTYgNDg2LjA4NVY0NjAuNDYzWk0xMzQxLjM0IDQzNC40ODRMMTM0MS4zMyA0MzQuODFDMTM0MS4xNyA0NDIuMTQzIDEzMzguNzYgNDQ2LjkyNCAxMzMxLjk5IDQ1My4wNjVMMTMyMy40IDQ2MS40NjNMMTM1NS4zNiA0NjEuNDYzTDEzNTUuMzQgNDUwLjcxNkgxMzcwLjU0VjQ3Ni42NUgxMzAzLjg1VjQ1Ny4yMTJMMTMyMC4xOCA0NDEuMDEzTDEzMjAuNDEgNDQwLjgyNEMxMzIyLjI3IDQzOS4yODEgMTMyMy40MSA0MzcuMDQxIDEzMjMuNTcgNDM0LjU5OUwxMzIzLjU4IDQzNC40ODRIMTM0MS4zNFpNMTExNC43MSA0NjAuNDY0SDEwODkuMTlWNDY3LjU0N0MxMDg5LjE5IDQ3Mi4xNjQgMTA5Mi41MiA0NzUuOTY0IDEwOTYuNzUgNDc2LjEzNUwxMDk3LjAzIDQ3Ni4xNDFIMTEwNi44NkwxMTA3LjE0IDQ3Ni4xMzVDMTExMS4yMSA0NzUuOTcxIDExMTQuNDcgNDcyLjQ0NiAxMTE0LjcgNDY4LjAzOEwxMTE0LjcxIDQ2Ny41NlY0NjAuNDY0WiIgZmlsbD0iIzM3M0VEOCIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNOTUwLjU3NiA2NTcuMzUzQzk0Ny44IDY1OS4wMzQgOTQ0LjUwMSA2NTkuODc0IDk0MC42OCA2NTkuODc0QzkzNi44NDYgNjU5Ljg3NCA5MzMuNTQyIDY1OS4wMzcgOTMwLjc2OSA2NTcuMzYyQzkyNy45OTYgNjU1LjY4OCA5MjUuODYgNjUzLjMwOCA5MjQuMzYxIDY1MC4yMjJDOTIyLjg2MiA2NDcuMTM3IDkyMi4xMTMgNjQzLjQ5MSA5MjIuMTEzIDYzOS4yODZMOTIyLjExNiA2MzguNzgxQzkyMi4xNjggNjM0Ljc0NyA5MjIuOTI0IDYzMS4yNDggOTI0LjM4NCA2MjguMjg1QzkyNS44OTkgNjI1LjIxMiA5MjguMDQ1IDYyMi44NDEgOTMwLjgyNCA2MjEuMTcyQzkzMy42MDMgNjE5LjUwNCA5MzYuODg4IDYxOC42NyA5NDAuNjggNjE4LjY3Qzk0NC40ODkgNjE4LjY3IDk0Ny43ODIgNjE5LjUwNCA5NTAuNTU4IDYyMS4xNzJDOTUzLjMzNCA2MjIuODQxIDk1NS40NzUgNjI1LjIxNSA5NTYuOTggNjI4LjI5NEM5NTguNDg1IDYzMS4zNzQgOTU5LjIzOCA2MzUuMDE5IDk1OS4yMzggNjM5LjIzMUw5NTkuMjM1IDYzOS43MzRDOTU5LjE4MyA2NDMuNzUxIDk1OC40MzUgNjQ3LjI0MyA5NTYuOTg5IDY1MC4yMTNDOTU1LjQ5IDY1My4yOTIgOTUzLjM1MyA2NTUuNjcyIDk1MC41NzYgNjU3LjM1M1pNODQ4LjMwNyA2NTguODk4SDg0MS45OTdWNjE5LjY0N0g4NTAuMDM0TDg2MS44NDMgNjQ5Ljg1Nkg4NjIuMzA0TDg3NC4wOTcgNjE5LjY0N0g4ODIuMTMzVjY1OC44OThIODc1LjgyM1Y2MzAuOTg5SDg3NS4zNTFMODY0LjQ1NSA2NTguODk4SDg1OS42NzVMODQ4Ljc5MyA2MzAuOTg5SDg0OC4zMDdWNjU4Ljg5OFpNOTQwLjY4IDY1My44MDhDOTM4LjMyMSA2NTMuODA4IDkzNi4yODggNjUzLjIxIDkzNC41OCA2NTIuMDEyQzkzMi44NzMgNjUwLjgxNSA5MzEuNTU4IDY0OS4xMjYgOTMwLjYzNiA2NDYuOTQ4QzkyOS43NTkgNjQ0Ljg3MyA5MjkuMjk5IDY0Mi40NTcgOTI5LjI1NyA2MzkuNzAyTDkyOS4yNTQgNjM5LjIzMUM5MjkuMjU0IDYzNi4yNzcgOTI5LjcyNCA2MzMuNzE1IDkzMC42NjQgNjMxLjU0NkM5MzEuNjA1IDYyOS4zNzYgOTMyLjkyOSA2MjcuNjk4IDkzNC42MzYgNjI2LjUxM0M5MzYuMzQ0IDYyNS4zMjggOTM4LjM1OCA2MjQuNzM2IDk0MC42OCA2MjQuNzM2Qzk0My4wMTMgNjI0LjczNiA5NDUuMDM0IDYyNS4zMjggOTQ2Ljc0MiA2MjYuNTEzQzk0OC40NSA2MjcuNjk4IDk0OS43NjkgNjI5LjM3NiA5NTAuNyA2MzEuNTQ2Qzk1MS41ODkgNjMzLjYxNyA5NTIuMDUzIDYzNi4wNDUgOTUyLjA5NCA2MzguODMxTDk1Mi4wOTcgNjM5LjI4NkM5NTIuMDk3IDY0Mi4yMTUgOTUxLjYzMSA2NDQuNzY5IDk1MC43IDY0Ni45NDhDOTQ5Ljc2OSA2NDkuMTI2IDk0OC40NSA2NTAuODE1IDk0Ni43NDIgNjUyLjAxMkM5NDUuMDM0IDY1My4yMSA5NDMuMDEzIDY1My44MDggOTQwLjY4IDY1My44MDhaTTEwMTMuOTMgNjU4Ljg5OEg5OTkuMjE4VjYxOS42NDdIMTAxMy45M0MxMDE3LjgyIDYxOS42NDcgMTAyMS4xNSA2MjAuNDEgMTAyMy45IDYyMS45MzhDMTAyNi42NSA2MjMuNDY1IDEwMjguNzUgNjI1LjY3NyAxMDMwLjIgNjI4LjU3NEMxMDMxLjY2IDYzMS40NzEgMTAzMi4zOSA2MzQuOTcxIDEwMzIuMzkgNjM5LjA3NkwxMDMyLjM4IDYzOS41NzdDMTAzMi4zMyA2NDMuNTcgMTAzMS42MSA2NDYuOTg4IDEwMzAuMjEgNjQ5LjgzMkMxMDI4Ljc2IDY1Mi43OCAxMDI2LjY3IDY1NS4wMjkgMTAyMy45MiA2NTYuNTc2QzEwMjEuMTggNjU4LjEyNCAxMDE3Ljg1IDY1OC44OTggMTAxMy45MyA2NTguODk4Wk0xMDA2LjIyIDY1Mi45OTJWNjI1LjU1MkgxMDEyLjk5QzEwMTUuNTYgNjI1LjU1MiAxMDE3Ljc2IDYyNi4wODcgMTAxOS41OSA2MjcuMTU4QzEwMjEuNDIgNjI4LjIyOSAxMDIyLjgyIDYyOS43ODIgMTAyMy43OSA2MzEuODE3QzEwMjQuNzIgNjMzLjc2MyAxMDI1LjIgNjM2LjA5NCAxMDI1LjI0IDYzOC44MUwxMDI1LjI1IDYzOS4yMzdDMTAyNS4yNSA2NDIuMTYzIDEwMjQuNzcgNjQ0LjY1NCAxMDIzLjgxIDY0Ni43MDhDMTAyMi44NiA2NDguNzYyIDEwMjEuNDYgNjUwLjMyMyAxMDE5LjY0IDY1MS4zOTFDMTAxNy44MSA2NTIuNDU5IDEwMTUuNiA2NTIuOTkyIDEwMTIuOTkgNjUyLjk5MkgxMDA2LjIyWk0xMDk3Ljc1IDY1OC44OThIMTA3Mi4zN1Y2MTkuNjQ3SDEwOTcuNzVWNjI1LjU1MkgxMDc5LjM2VjYzNi4xNzNIMTA5Ni43NVY2NDEuNzY2SDEwNzkuMzZWNjUyLjk5MkgxMDk3Ljc1VjY1OC44OThaTTExMzguNDEgNjU4Ljg5OEgxMTYzLjQxVjY1Mi45OTJIMTE0NS40MVY2MTkuNjQ3SDExMzguNDFWNjU4Ljg5OFpNMTIxOS43MiA2NTguODk4SDEyMTBWNjUzLjQ0NEgxMjE4LjExQzEyMjAuNyA2NTMuNDQ0IDEyMjIuNjcgNjUyLjkxNyAxMjI0LjAxIDY1MS44NjFDMTIyNS4zNiA2NTAuODA2IDEyMjYuMDMgNjQ5LjI3OCAxMjI2LjAzIDY0Ny4yNzZMMTIyNi4wMyA2NDYuOTc1QzEyMjUuOTkgNjQ1Ljc1NiAxMjI1LjY4IDY0NC43MjQgMTIyNS4xIDY0My44OEMxMjI0LjQ4IDY0Mi45NzkgMTIyMy41NiA2NDIuMzAxIDEyMjIuMzQgNjQxLjg0NUMxMjIxLjEyIDY0MS4zODkgMTIxOS42MSA2NDEuMTYxIDEyMTcuODIgNjQxLjE2MUgxMjEwVjYzNi4xODZIMTIxNi43MUMxMjE5LjIxIDYzNi4xODYgMTIyMS4xIDYzNS43MTQgMTIyMi40IDYzNC43NjhDMTIyMy42OSA2MzMuODIzIDEyMjQuMzQgNjMyLjQ2IDEyMjQuMzQgNjMwLjY4TDEyMjQuMzQgNjMwLjQwOUMxMjI0LjI5IDYyOC43NzEgMTIyMy43IDYyNy40ODYgMTIyMi41NyA2MjYuNTU2QzEyMjEuMzkgNjI1LjU4NSAxMjE5LjczIDYyNS4xIDEyMTcuNjEgNjI1LjFIMTIxMFY2MTkuNjQ3SDEyMTkuMzFDMTIyMS44MSA2MTkuNjQ3IDEyMjMuOTUgNjIwLjA0MyAxMjI1LjczIDYyMC44MzVDMTIyNy41MSA2MjEuNjI3IDEyMjguODggNjIyLjc1MyAxMjI5Ljg0IDYyNC4yMTNDMTIzMC43OSA2MjUuNjcyIDEyMzEuMjcgNjI3LjQwNSAxMjMxLjI3IDYyOS40MTJMMTIzMS4yNyA2MjkuNzRDMTIzMS4yMyA2MzEuMDE1IDEyMzAuOTIgNjMyLjIwOSAxMjMwLjM0IDYzMy4zMjNDMTIyOS43MiA2MzQuNTE3IDEyMjguODggNjM1LjUxNiAxMjI3Ljg0IDYzNi4zMjFDMTIyNi43OSA2MzcuMTI1IDEyMjUuNjEgNjM3LjYzNyAxMjI0LjI4IDYzNy44NTZWNjM4LjMyNUMxMjI2LjA1IDYzOC40ODUgMTIyNy41OSA2MzguOTkgMTIyOC45MyA2MzkuODRDMTIzMC4yNiA2NDAuNjg5IDEyMzEuMzEgNjQxLjc5MiAxMjMyLjA2IDY0My4xNDlDMTIzMi44MSA2NDQuNTA1IDEyMzMuMTkgNjQ2LjAzMSAxMjMzLjE5IDY0Ny43MjVMMTIzMy4xOSA2NDguMDg5QzEyMzMuMTQgNjUwLjI0MyAxMjMyLjYgNjUyLjExNCAxMjMxLjU2IDY1My43MDNDMTIzMC40NyA2NTUuMzY3IDEyMjguOTMgNjU2LjY0OSAxMjI2LjkyIDY1Ny41NDhDMTIyNC45MiA2NTguNDQ4IDEyMjIuNTEgNjU4Ljg5OCAxMjE5LjcyIDY1OC44OThaTTEyMDIuOTQgNjU4Ljg5OEgxMjA5Ljk0VjYxOS42NDdIMTIwMi45NFY2NTguODk4Wk0xMjk4LjE1IDY1OC44OThIMTI3Mi43N1Y2MTkuNjQ3SDEyOTguMTVWNjI1LjU1MkgxMjc5Ljc2VjYzNi4xNzNIMTI5Ny4xNVY2NDEuNzY2SDEyNzkuNzZWNjUyLjk5MkgxMjk4LjE1VjY1OC44OThaTTEzNTIuNDIgNjU5Ljg3NEMxMzU1LjU2IDY1OS44NzQgMTM1OC4yOCA2NTkuMzY4IDEzNjAuNTcgNjU4LjM1NEMxMzYyLjg3IDY1Ny4zNDEgMTM2NC42NCA2NTUuOTA3IDEzNjUuODkgNjU0LjA1MkMxMzY3LjA4IDY1Mi4yNzUgMTM2Ny43IDY1MC4xODMgMTM2Ny43NSA2NDcuNzc2TDEzNjcuNzUgNjQ3LjQzM0MxMzY3Ljc1IDY0NC40NjEgMTM2Ni44MyA2NDIuMTAxIDEzNjQuOTkgNjQwLjM1MkMxMzYzLjIxIDYzOC42NTggMTM2MC4zNCA2MzcuMzc4IDEzNTYuNCA2MzYuNTEyTDEzNTEuOCA2MzUuNTI3QzEzNDkuMzYgNjM1LjAxNiAxMzQ3LjYgNjM0LjMxIDEzNDYuNTIgNjMzLjQxQzEzNDUuNSA2MzIuNTUyIDEzNDQuOTYgNjMxLjQ3OSAxMzQ0LjkyIDYzMC4xOUwxMzQ0LjkxIDYyOS45NjhDMTM0NC45MSA2MjguODM3IDEzNDUuMjMgNjI3Ljg3IDEzNDUuODcgNjI3LjA2N0MxMzQ2LjUyIDYyNi4yNjQgMTM0Ny40IDYyNS42NDUgMTM0OC41MSA2MjUuMjA5QzEzNDkuNjMgNjI0Ljc3MyAxMzUwLjkyIDYyNC41NTUgMTM1Mi4zNyA2MjQuNTU1QzEzNTMuODYgNjI0LjU0MyAxMzU1LjE3IDYyNC43NjIgMTM1Ni4zIDYyNS4yMTNDMTM1Ny40MyA2MjUuNjY0IDEzNTguMzMgNjI2LjI3OSAxMzU5LjAxIDYyNy4wNTZDMTM1OS42OSA2MjcuODMzIDEzNjAuMTEgNjI4LjczMyAxMzYwLjI3IDYyOS43NTVMMTM2MC4zMyA2MzAuMDkySDEzNjcuMDJMMTM2Ni45OSA2MjkuNzM3QzEzNjYuODQgNjI3LjYyOSAxMzY2LjE1IDYyNS43NDIgMTM2NC45NCA2MjQuMDc1QzEzNjMuNzMgNjIyLjQwOSAxMzYyLjA2IDYyMS4wOTEgMTM1OS45NCA2MjAuMTIzQzEzNTcuODEgNjE5LjE1NCAxMzU1LjMxIDYxOC42NyAxMzUyLjQxIDYxOC42N0MxMzQ5LjU5IDYxOC42NyAxMzQ3LjA4IDYxOS4xNjIgMTM0NC44OSA2MjAuMTQ1QzEzNDIuNzEgNjIxLjEyOCAxMzQxIDYyMi41IDEzMzkuNzUgNjI0LjI2QzEzMzguNTcgNjI1Ljk0NCAxMzM3Ljk0IDYyNy44OTEgMTMzNy44OCA2MzAuMTAyTDEzMzcuODcgNjMwLjQzM0MxMzM3Ljg3IDYzMy4zNjYgMTMzOC43OSA2MzUuNzY5IDEzNDAuNjIgNjM3LjY0NEMxMzQyLjQ1IDYzOS41MTggMTM0NS4zNyA2NDAuODc5IDEzNDkuMzkgNjQxLjcyNkwxMzUzLjYyIDY0Mi42MDlDMTM1Ni4xNSA2NDMuMTQ1IDEzNTcuOTcgNjQzLjg2NCAxMzU5LjA3IDY0NC43NjZDMTM2MC4xMiA2NDUuNjI4IDEzNjAuNjcgNjQ2LjcyMyAxMzYwLjcxIDY0OC4wNUwxMzYwLjcyIDY0OC4yNjhDMTM2MC43MiA2NDkuMzg1IDEzNjAuMzcgNjUwLjM3NSAxMzU5LjY4IDY1MS4yMzlDMTM1OC45OSA2NTIuMTAyIDEzNTguMDUgNjUyLjc3NiAxMzU2Ljg0IDY1My4yNjFDMTM1NS42MyA2NTMuNzQ3IDEzNTQuMjMgNjUzLjk4OSAxMzUyLjY1IDY1My45ODlDMTM1MC45OSA2NTMuOTg5IDEzNDkuNTIgNjUzLjc2MSAxMzQ4LjIzIDY1My4zMDRDMTM0Ni45NCA2NTIuODQ3IDEzNDUuOTIgNjUyLjIxIDEzNDUuMTYgNjUxLjM5M0MxMzQ0LjQgNjUwLjU3NiAxMzQzLjk2IDY0OS42MTggMTM0My44NCA2NDguNTE5TDEzNDMuODEgNjQ4LjI0NUgxMzM3TDEzMzcuMDIgNjQ4LjYyMkMxMzM3LjIgNjUwLjg3IDEzMzcuOTMgNjUyLjgzOCAxMzM5LjIyIDY1NC41MjVDMTM0MC41MSA2NTYuMjEyIDEzNDIuMjcgNjU3LjUyNSAxMzQ0LjUxIDY1OC40NjVDMTM0Ni43NSA2NTkuNDA0IDEzNDkuMzkgNjU5Ljg3NCAxMzUyLjQyIDY1OS44NzRaTTE0MjQuMzYgNjU4Ljg5OEgxNDE3LjM2VjYyNS41NTJIMTQwNS4yNlY2MTkuNjQ3SDE0MzYuNDVWNjI1LjU1MkgxNDI0LjM2VjY1OC44OThaIiBmaWxsPSIjMzczRUQ4Ii8+PC9zdmc+" alt="面壁智能 ModelBest" />
+      <span class="logo-divider" aria-hidden="true"></span>
+      <h1>RK1828 座舱方案规划</h1>
+    </div>
+  </div>
+
+  <!-- ======================= 量产方案 ======================= -->
+  <div class="tab-panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" data-active="true">
+
+    <div class="card" id="planCard">
+      <div class="card-head">
+        <h2>RK1828 量产方案</h2>
+        <span class="note">19 项功能，覆盖上车 · 行车 · 离车全程</span>
+        <button class="copy-btn" id="copyPlanBtn" type="button" data-state="idle" title="复制为图片" aria-label="复制为图片">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"/>
+            <path d="M10.5 3.2A1.7 1.7 0 0 0 8.8 2H3.7A1.7 1.7 0 0 0 2 3.7v5.1c0 .8.5 1.5 1.2 1.7"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="brief-wrap">
+        <div class="brief">
+          <div class="bt">方案概览</div>
+          <ul>
+            <li>19 项功能覆盖<b>上车、行车、离车全程</b>，由端侧视觉语言模型支撑，舱内 OMS 与舱外环视、前视统一接入；<b>智能哨兵需要额外的一个 1.2B 的 VLM 模型</b>。</li>
+            <li>其中 <b>14 项为核心方案</b>，能力成熟、可作为一期首发范围；<b>5 项为扩展方案</b>，需结合车型配置与 HMI 设计进一步定义。</li>
+            <li>模型<b>常驻运行、持续输出标签</b>，上车、行车、离车全程都有感知，主动提醒与主动车控类场景由此成立。</li>
+            <li>每项都给出<b>模型输入（哪路摄像头、几帧、什么分辨率）与模型输出（什么字段）</b>，标签字段直接对应车控与播报，接口口径在需求冻结阶段即可锁定。</li>
+          </ul>
+          <div class="bstrategy">
+            <div class="bt">建议的落地节奏</div>
+            <p>一期锁定<b>安全与刚需</b>：儿童危险行为、遗留物、下车环境、起步安全、智能哨兵、无感车控。二期铺<b>关怀与主动服务</b>：迎宾问候、舒适建议、清新换气、停车环境描述、驾驶模式推荐。三期做<b>记忆与开放理解</b>。每一期都是可上车、可对外展示的完整闭环。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="values">
+        <div class="vcol" data-kind="biz">
+          <div class="vhead"><i></i>感知范围 <span>舱内外全景</span></div>
+          <div class="vcard">
+            <h4>一套模型看全车</h4>
+            <p>舱内 OMS 识别人与物，舱外环视与前视识别车周环境与路况，人、物、环境在同一套标签体系中被统一描述。</p>
+          </div>
+        </div>
+        <div class="vcol" data-kind="home">
+          <div class="vhead"><i></i>服务方式 <span>主动服务</span></div>
+          <div class="vcard">
+            <h4>不用问，车先做</h4>
+            <p>结合车辆状态与用户偏好，在进隧道前、接近收费站、孩子睡着时提前完成灯光、车窗、空调与音量的调节。</p>
+          </div>
+        </div>
+        <div class="vcol" data-kind="self">
+          <div class="vhead"><i></i>工程能力 <span>端侧落地的关键一段</span></div>
+          <div class="vcard">
+            <h4>跑得动，也跑得准</h4>
+            <p>量化、编译、芯片适配与推理优化由我们完成，在达成实时性能的同时，把量化掉点控制在可验收范围内。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="vsplit"></div>
+
+      <div class="scene-section-head">
+        <h2>视觉输入与场景覆盖</h2>
+        <span class="note">摄像头配置直接决定哪些功能成立，建议在方案冻结前一并确认</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th class="k">视觉输入</th><th>取图方式</th><th>支撑的功能</th></tr></thead>
+          <tbody>
+            <tr><td class="k">舱内 OMS</td><td>覆盖前后排座位；遗留物场景取高分辨率单帧</td><td class="hl">迎宾问候、识色换肤、儿童危险行为、舒适建议、清新换气、宠物模式、遗留物提醒、儿童 / 宠物遗留</td></tr>
+            <tr><td class="k">舱外 AVM 环视</td><td>起步取前 / 左 / 右三路；下车取左右两路；哨兵取四路多帧窗口</td><td class="hl">起步安全提醒、下车环境提醒、停车环境描述、智能哨兵</td></tr>
+            <tr><td class="k">舱外 DVR 前视</td><td>单帧轮询，1920×1080</td><td class="hl">无感车控、驾驶模式推荐</td></tr>
+            <tr><td class="k">车辆信号</td><td>挡位、车速、电源状态、座椅占位、车门、安全带、车窗、空调等</td><td>所有场景共用，用于触发判断与车控闭环</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+
+      <div class="vsplit" style="margin-top:16px"></div>
+
+      <div class="scene-sticky-sentinel" id="planStickySentinel" aria-hidden="true"></div>
+      <div class="scene-sticky" id="planSticky">
+        <div class="scene-section-head">
+          <h2>功能清单</h2>
+          <span class="note">按落地优先级分组，组内按用车阶段排列</span>
+        </div>
+        <div class="subtabs" id="planTabs" role="tablist" aria-label="按落地优先级筛选">
+          <button class="subtab" role="tab" type="button" data-status="all" aria-selected="true">全部<span class="cnt">19</span></button>
+          <button class="subtab" role="tab" type="button" data-status="ready" aria-selected="false">核心方案<span class="cnt">14</span></button>
+          <button class="subtab" role="tab" type="button" data-status="incubating" aria-selected="false">扩展方案<span class="cnt">5</span></button>
+        </div>
+      </div>
+
+      <div class="plist" id="planList">
+
+        <div class="pblock" data-status="ready">
+          <div class="pblock-head"><span class="dot ready"></span>核心方案<span class="cnt">14 项功能 · 建议首发范围</span><span class="rule"></span></div>
+
+          <section class="pgroup">
+            <div class="pgroup-head"><span class="pno">01</span>上车 · 迎宾与识别<span class="cnt">2 项</span><span class="rule"></span></div>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">个性化迎宾问候</h4><span class="pstage">上车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端云结合</span><span class="pchip plat">主驾 FaceID 可选</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>乘员落座后识别衣着类型与主体颜色，结合天气、日期时段、节日与身份信息，生成当下专属的问候语，避免每次上车重复同一句欢迎词。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 单帧图像 + 车机侧天气 / 日期 / 用户档案。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>衣着类型（8 类以上）、衣着颜色（11 类）、人员位置与年龄段；后处理映射为春秋 / 夏 / 冬装，再生成 TTS 文本。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">AI 识色换肤</h4><span class="pstage">上车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端云结合</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>按主驾当日穿着的冷 / 暖 / 中性色系，自动切换车机主题与氛围灯配色，使座舱氛围与乘员着装风格一致。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 单帧图像（主驾区域）。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>衣着主体色（最多取三个），车机侧归并为色系并驱动主题与氛围灯。</p></div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="pgroup">
+            <div class="pgroup-head"><span class="pno">02</span>行车 · 舱内关怀<span class="cnt">4 项</span><span class="rule"></span></div>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">儿童危险行为提醒</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>行车中持续监测后排儿童，识别到头 / 手伸出窗外、站立、站在座椅上、横躺等危险动作时即时 TTS 提醒，并可联动关窗与儿童锁。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 视频流，按固定帧数窗口送入。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>结构化 JSON：座位位置 + 危险行为标签，车机侧直接取字段触发提醒与车控，无需二次解析。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">乘员舒适建议</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>识别乘员当前状态：阅读、打电话、睡觉、玩手机等，主动推荐阅读灯、座椅、空调与光线调节。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 视频流 + 车内照度 / 温度信号。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>人员动作标签 + 座位位置 + 物品类型，组合成可执行的环境调节建议。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">清新换气模式</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>识别到吸烟或手持大气味食物时，自动切换外循环、调整风量并按需开窗，气味源消失后恢复原状态。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 视频流。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>动作标签（吸烟 / 手持大气味食物）+ 座位位置，用于决定按哪个分区调节。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">宠物模式</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>识别舱内有猫 / 狗及其所在位置，调整对应分区的温度与音量，并在离车时纳入遗留检查。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 单帧或短视频。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>宠物类型（猫 / 狗）+ 宠物位置。</p></div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="pgroup">
+            <div class="pgroup-head"><span class="pno">03</span>行车 · 舱外感知<span class="cnt">3 项</span><span class="rule"></span></div>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">无感车控</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱外视觉</span><span class="pchip">端侧</span><span class="pchip plat">常驻标签流</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>识别前方环境并提前动作：进隧道前自动开灯、切内循环；接近收费站按类型降窗；驶入地下车库出入口调整灯光与空调，全程无需用户主动下达指令。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>DVR 前视图像，轮询推理。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>区域标签（隧道前 / 隧道内 / ETC / 人工 / 自助收费站 / 车库出入口）+ 天气 + 道路类型 + 时间，组合后触发车控。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">驾驶模式推荐</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱外视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>识别暴雨、雾天、沙尘暴等恶劣天气与覆雪结冰、坑洼积水、路面湿滑等路况，推荐对应驾驶模式，并同步给出推荐原因。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>DVR 前视单帧（1920×1080），轮询。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>天气标签 + 路面状况标签 + 自然语言推荐原因 + TTS 文本。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">起步安全提醒</h4><span class="pstage">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱外视觉</span><span class="pchip">端侧</span><span class="pchip plat">AVM 三路</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>起步前扫描车身周边约 1 米范围，识别人、小动物、二轮车与障碍物并语音提醒，可覆盖车底小动物与近车盲区等超声波雷达难以识别的情况。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>AVM 环视前 / 左 / 右三路图像，仅取地面近车区域。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>有人 / 有动物 / 有障碍物 / 无影响，以及石墩、水泥柱、消防栓等细分类型。</p></div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="pgroup">
+            <div class="pgroup-head"><span class="pno">04</span>离车 · 安全与防护<span class="cnt">5 项</span><span class="rule"></span></div>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">舱内遗留物提醒</h4><span class="pstage">离车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>座椅占位由 1 变 0 且车门开启时触发，识别遗留物品并播报具体位置，可联动双闪提示已离车用户。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 单帧高分辨率图像 + 座椅占位 / 车门 / 电源状态信号。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>物品类型（手机 / 平板 / 电脑 / 包袋 / 水杯）+ 物品位置，组装为一句自然语言提醒。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">儿童 / 宠物遗留提醒</h4><span class="pstage">离车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端侧</span><span class="pchip plat">安全刚需</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>锁车前确认舱内是否仍有儿童或宠物，命中即强提醒。视觉方案可在无毫米波雷达的车型上独立成立，也可与雷达互为冗余。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 单帧 + 座椅占位、车门、锁车状态。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>人员年龄段（婴儿 / 儿童）+ 座位位置，或宠物类型 + 位置。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">下车环境提醒</h4><span class="pstage">离车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱外视觉</span><span class="pchip">端侧</span><span class="pchip plat">AVM 左右两路</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>挂 P 档、安全带解开时触发，识别车门外的障碍与路面状况，提醒乘客小心开门下车，尤其保护后排儿童与老人。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>AVM 左右环视两张图（448×352），仅取下车区域。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>路障 / 栅栏 / 二轮车 / 行人 / 车辆 / 墙壁 / 柱子 / 无影响，以及积水、台阶马路牙等路面情况。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">停车环境描述</h4><span class="pstage">离车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱外视觉</span><span class="pchip">端侧</span><span class="pchip plat">生成式描述</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>停车后生成一句自然语言的位置描述（车位号、周边特征物）并同步至手机，便于在大型车库中快速找回车辆。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>AVM 环视多路图像。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>车位号、车位类型、室内外、周边特征（立柱 / 墙壁 / 电梯口 / 充电站），再生成自然语言找车描述。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">智能哨兵</h4><span class="pstage">离车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱外视觉</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>离车后持续监测车周异常行为。小模型负责发现有人或有物体，大模型负责判断其行为性质，只上报需要用户知晓的事件，控制误报率。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>AVM 四路摄像头，每路取固定帧数窗口（建议 4 路 × 4 帧、约 2.4 秒窗口、448×448）。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>行为事件标签 + 方位：划车、踹车、拉门把手、倚靠车辆、破坏轮胎、窥视车内、触碰车辆、靠近车辆、开门杀、碰撞车辆。</p></div></div>
+              </div>
+            </article>
+          </section>
+
+        </div>
+
+
+        <div class="pblock" data-status="incubating">
+          <div class="pblock-head"><span class="dot incubating"></span>扩展方案<span class="cnt">5 项功能 · 需结合车型配置与 HMI 进一步定义</span><span class="rule"></span></div>
+
+          <section class="pgroup">
+            <div class="pgroup-head"><span class="pno soft">05</span>主动服务与记忆<span class="cnt">4 项</span><span class="rule"></span></div>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">主动车控建议</h4><span class="pstage soft">全程</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">多源融合</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>综合天气、车辆状态、乘员状态，主动播报建议的车控操作，并在 HMI 上同步说明建议理由。规则引擎给出候选动作，大模型负责生成解释与措辞，这一环直接影响用户的接受度。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>结构化上下文（天气预警、空调状态、车窗状态、驾驶模式、电量、触发事件、可操作清单）+ 舱内视觉标签。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>每条操作建议对应的推荐原因（自然语言）+ TTS 播报文本。可操作清单覆盖空调与环境、座椅与舒适、车窗与门锁、灯光与安全、驾驶模式五类。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">用户记忆与主动推荐</h4><span class="pstage soft">全程</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">记忆</span><span class="pchip">端云结合</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>把视觉标签、车控历史、导航与日程沉淀成用户记忆体，用于个性化问候、偏好排序、习惯性提醒与专属桌面。视觉记录的是用户的实际行为而非手动设置，是记忆体中价值最高的输入源。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>长期积累的舱内标签流 + 车机多域行为数据。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>用户画像字段与主动服务建议；需与账号体系、数据合规边界一并设计。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">乘员关怀与个性化迎宾语</h4><span class="pstage soft">上车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">多源融合</span><span class="pchip">端云结合</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>把情绪、着装、节日节气、天气、导航与日程串成一条关怀线，使问候与提醒在不同时段、不同情境下有相应的表达，是「个性化迎宾问候」的完整形态。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>舱内视觉标签 + 车机侧上下文 + 用户记忆。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>关怀话术与推荐卡片内容，展示形态取决于HMI 设计。</p></div></div>
+              </div>
+            </article>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">儿童娱乐推荐</h4><span class="pstage soft">行车</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">舱内视觉</span><span class="pchip">端云结合</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>识别到后排儿童及其年龄段与当前状态，推荐合适的内容与后排屏设置，行程结束或儿童睡着时自动收起。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>OMS 视频流 + 后排屏状态。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>年龄段 + 状态标签；内容源需接生态资源。</p></div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="pgroup">
+            <div class="pgroup-head"><span class="pno soft">06</span>开放理解与内容<span class="cnt">1 项</span><span class="rule"></span></div>
+
+            <article class="prow">
+              <div class="phead"><h4 class="pname">意图泛化与模糊指令</h4><span class="pstage soft">全程</span></div>
+              <div class="pright">
+                <div class="pfield meta"><span class="pk">能力属性</span><div class="pchips"><span class="pchip">语言</span><span class="pchip">端侧</span></div></div>
+                <div class="pfield"><span class="pk">功能逻辑</span><div class="pv"><p>把「有点闷」「后面小孩冷」这类口语化模糊表达，结合车辆可执行动作集、说话人座位定位与用户偏好，映射成具体车控指令，全程本地推理。</p></div></div>
+                <div class="pfield"><span class="pk">模型输入</span><div class="pv"><p>语音识别文本 + 车辆状态 + 舱内视觉标签 + 用户偏好。</p></div></div>
+                <div class="pfield"><span class="pk">模型输出</span><div class="pv"><p>标准车控指令序列。上下文一次性注入，避免多轮工具调用带来的时延累积。</p></div></div>
+              </div>
+            </article>
+
+          </section>
+
+        </div>
+
+      </div>
+
+      <div class="vsplit"></div>
+
+      <div class="scene-section-head">
+        <h2>原子能力清单</h2>
+        <span class="note">模型输出结构化标签，下游直接取字段驱动播报与车控</span>
+      </div>
+      <div class="caps">
+
+        <div class="capset">
+          <div class="ch"><b>舱内 · 人员与物品</b><span>输入：OMS 摄像头</span></div>
+          <div class="caprow"><span class="ck">人员位置</span><div class="cv"><i>主驾</i><i>副驾</i><i>二排左</i><i>二排右</i><i>三排左</i><i>三排右</i><i>中间过道</i></div></div>
+          <div class="caprow"><span class="ck">人员属性</span><div class="cv"><i>婴儿</i><i>儿童</i><i>成年 / 青年</i><i>老年</i><i>性别</i><i>是否怀孕</i><i>安全带状态</i></div></div>
+          <div class="caprow"><span class="ck">衣着类型</span><div class="cv"><i>T恤</i><i>衬衫</i><i>毛衣</i><i>夹克 / 马甲</i><i>连帽衫</i><i>西装</i><i>大衣</i><i>羽绒服</i><i>裙子 / 连衣裙</i><i>长裤 / 短裤</i><i>眼镜</i><i>围巾</i><i>帽子</i><i>口罩</i><i>春秋 / 夏 / 冬装</i></div></div>
+          <div class="caprow"><span class="ck">衣着颜色</span><div class="cv"><i>灰</i><i>红</i><i>蓝</i><i>橙</i><i>黄</i><i>绿</i><i>紫</i><i>黑</i><i>白</i><i>棕</i><i>粉</i></div></div>
+          <div class="caprow"><span class="ck">物品类型</span><div class="cv"><i class="on">手机</i><i class="on">平板</i><i class="on">笔记本电脑</i><i class="on">包袋 / 背包 / 购物袋</i><i class="on">饮水容器</i></div></div>
+          <div class="caprow"><span class="ck">宠物</span><div class="cv"><i>猫</i><i>狗</i></div></div>
+          <div class="caprow"><span class="ck">位置归属</span><div class="cv"><i>物品位置</i><i>宠物位置</i><span style="font-size:11.5px;color:var(--ink-4);line-height:1.7">— 与人员位置同一套座位编码，便于播报定位到人</span></div></div>
+        </div>
+
+        <div class="capset">
+          <div class="ch"><b>舱内 · 人员动作</b><span>行车与驻车全程，主动服务的触发源</span></div>
+          <div class="caprow"><span class="ck">安全相关</span><div class="cv"><i class="on">头 / 手伸出窗外</i><i class="on">站立</i><i class="on">站在座椅上</i><i class="on">横躺</i><i>解安全带</i></div></div>
+          <div class="caprow"><span class="ck">状态相关</span><div class="cv"><i>睡觉</i><i>打哈欠</i><i>揉肩颈</i><i>伸懒腰</i><i>哭闹</i><i>交谈</i><i>捂鼻嘴</i><i>扭腰</i></div></div>
+          <div class="caprow"><span class="ck">活动相关</span><div class="cv"><i>用手机</i><i>用平板</i><i>用电脑</i><i>阅读</i><i>打电话</i><i>化妆</i><i>吃东西</i><i>喝水</i><i>抱宠物</i><i>打闹</i></div></div>
+          <div class="caprow"><span class="ck">环境相关</span><div class="cv"><i>吸烟</i><i>手持大气味食物</i></div></div>
+        </div>
+
+        <div class="capset">
+          <div class="ch"><b>舱外 · 车周障碍与安全</b><span>输入：AVM 环视（起步取前 / 左 / 右三路，下车取左右两路）</span></div>
+          <div class="caprow"><span class="ck">起步安全</span><div class="cv"><i class="on">有人</i><i class="on">有动物</i><i class="on">有障碍物</i><i>石墩</i><i>水泥柱</i><i>消防栓</i><i>无影响</i></div></div>
+          <div class="caprow"><span class="ck">下车障碍</span><div class="cv"><i class="on">独立式路障</i><i class="on">连排式路障 / 栅栏</i><i class="on">二轮车</i><i>三轮车</i><i class="on">行人</i><i class="on">车辆</i><i>有人骑车</i><i>墙壁</i><i>柱子</i><i>其他障碍物</i><i>无影响</i></div></div>
+          <div class="caprow"><span class="ck">路面状况</span><div class="cv"><i>积水 / 坑洼</i><i>台阶 / 马路牙</i><i>泥泞地</i><i>覆雪结冰</i><i>路面湿滑</i></div></div>
+        </div>
+
+        <div class="capset">
+          <div class="ch"><b>舱外 · 行车环境</b><span>输入：DVR 前视，驱动无感车控与驾驶模式推荐</span></div>
+          <div class="caprow"><span class="ck">区域</span><div class="cv"><i class="on">隧道前</i><i class="on">隧道内</i><i class="on">ETC 收费站</i><i class="on">人工收费站</i><i class="on">自助收费站</i><i class="on">地下车库出入口</i><i>高架桥 / 桥下</i></div></div>
+          <div class="caprow"><span class="ck">天气</span><div class="cv"><i class="on">正常</i><i class="on">雾天</i><i class="on">雨天 / 暴雨</i><i class="on">雪天 / 暴雪</i><i class="on">沙尘暴</i></div></div>
+          <div class="caprow"><span class="ck">道路类型</span><div class="cv"><i>高速及封闭道路</i><i>盘山公路</i><i>城市道路</i><i>乡村道路</i><i>地下停车场</i><i>地面停车场</i></div></div>
+          <div class="caprow"><span class="ck">时间</span><div class="cv"><i>白天</i><i>夜晚</i></div></div>
+        </div>
+
+        <div class="capset">
+          <div class="ch"><b>舱外 · 停车环境</b><span>离车后生成找车描述，解决复杂车库找不到车的问题</span></div>
+          <div class="caprow"><span class="ck">车位</span><div class="cv"><i class="on">车位号（自车 / 相邻）</i><i>标准车位</i><i>路边侧方</i><i>斜列车位</i><i>机械立体车位</i><i>无障碍车位</i><i>无划线</i></div></div>
+          <div class="caprow"><span class="ck">场景</span><div class="cv"><i>露天</i><i>室内</i><i>车库出入口</i><i>电梯 / 楼梯口</i><i>转弯处</i><i>通道处</i><i>坡道处</i></div></div>
+          <div class="caprow"><span class="ck">周边特征</span><div class="cv"><i class="on">立柱</i><i class="on">墙壁</i><i>建筑招牌</i><i>充电站</i><i>垃圾桶</i></div></div>
+        </div>
+
+        <div class="capset">
+          <div class="ch"><b>舱外 · 哨兵行为</b><span>离车后 AVM 四路，小模型出目标、大模型出行为</span></div>
+          <div class="caprow"><span class="ck">人员行为</span><div class="cv"><i class="on">划车</i><i class="on">踹车</i><i class="on">拉门把手</i><i class="on">倚靠车辆</i><i class="on">破坏轮胎</i><i class="on">窥视车内</i><i>触碰车辆</i><i>开门杀</i></div></div>
+          <div class="caprow"><span class="ck">车辆 / 物体</span><div class="cv"><i>靠近车辆</i><i>碰撞车辆</i></div></div>
+        </div>
+
+      </div>
+
+<div style="height:16px"></div>
+
+      <div class="foot">
+        <p class="row"><b>说明</b>　本页的功能范围、标签取舍、指标口径与摄像头参数为方案建议值，需结合车型配置与 HMI 设计在需求冻结阶段最终确认。</p>
+        <p class="row"><b>面壁智能 ModelBest</b>　端侧多模态大模型 · MiniCPM-V 系列 · 2026-09</p>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<button class="back-top" id="backTop" type="button" aria-label="返回顶部">
+  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 14V4"/><path d="M4.5 8.5L9 4l4.5 4.5"/>
+  </svg>
+</button>
+
+<script src="html2canvas.min.js"></script>
+<script>
+(function () {
+  /* ---------- 落地优先级筛选 ---------- */
+  var planTabs = Array.prototype.slice.call(document.querySelectorAll('#planTabs .subtab'));
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('#planList .pblock'));
+  planTabs.forEach(function (st) {
+    st.addEventListener('click', function () {
+      planTabs.forEach(function (o) { o.setAttribute('aria-selected', o === st ? 'true' : 'false'); });
+      var want = st.getAttribute('data-status');
+      blocks.forEach(function (b) {
+        var show = (want === 'all') || (b.getAttribute('data-status') === want);
+        if (show) { b.removeAttribute('hidden'); } else { b.setAttribute('hidden', ''); }
+      });
+    });
+  });
+
+  /* ---------- sticky 阴影 ---------- */
+  var sentinel = document.getElementById('planStickySentinel');
+  var sticky = document.getElementById('planSticky');
+  if (sentinel && sticky && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      sticky.classList.toggle('is-stuck', !entries[0].isIntersecting);
+      document.documentElement.style.setProperty('--product-sticky-h', sticky.offsetHeight + 'px');
+    }, { threshold: [1] }).observe(sentinel);
+  }
+
+  /* ---------- 复制为图片 ---------- */
+  function bindCopy(btnId, cardId) {
+    var btn = document.getElementById(btnId);
+    var card = document.getElementById(cardId);
+    if (!btn || !card) return;
+    btn.addEventListener('click', function () {
+      if (btn.getAttribute('data-state') === 'busy') return;
+      if (typeof html2canvas !== 'function') { flash('fail'); return; }
+      btn.setAttribute('data-state', 'busy');
+      html2canvas(card, { backgroundColor: '#FFFFFF', scale: 2, useCORS: true, logging: false })
+        .then(function (canvas) {
+          return new Promise(function (resolve, reject) {
+            canvas.toBlob(function (blob) {
+              if (!blob) { reject(new Error('no blob')); return; }
+              if (navigator.clipboard && window.ClipboardItem) {
+                navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(resolve, reject);
+              } else { reject(new Error('no clipboard')); }
+            }, 'image/png');
+          });
+        })
+        .then(function () { flash('done'); })
+        .catch(function () { flash('fail'); });
+      function flash(state) {
+        btn.setAttribute('data-state', state);
+        setTimeout(function () { btn.setAttribute('data-state', 'idle'); }, 1600);
+      }
+    });
+  }
+  bindCopy('copyNowBtn', 'nowCard');
+  bindCopy('copyPlanBtn', 'planCard');
+
+  /* ---------- 返回顶部 ---------- */
+  var bt = document.getElementById('backTop');
+  if (bt) {
+    var onScroll = function () { bt.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    bt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+})();
+</script>
+</body>
+</html>
